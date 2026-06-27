@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>projectTool | Project Management Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <!-- App Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Login/Signup Overlay Screen -->
+    <div id="auth-screen" class="auth-screen">
+        <div class="auth-container">
+            <div class="auth-logo">
+                <div class="logo-icon-wrapper">
+                    <i data-lucide="layers" class="logo-icon"></i>
+                </div>
+                <h1>Aether<span>Task</span></h1>
+            </div>
+            
+            <!-- Login Form -->
+            <div id="login-box" class="auth-box">
+                <h2>Welcome Back</h2>
+                <p class="auth-subtitle">Log in to manage your projects and collaborate with your team.</p>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-email">Email Address</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="mail"></i>
+                            <input type="email" id="login-email" required placeholder="name@company.com">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="lock"></i>
+                            <input type="password" id="login-password" required placeholder="••••••••">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <span>Sign In</span>
+                        <i data-lucide="arrow-right"></i>
+                    </button>
+                </form>
+                <p class="auth-footer">Don't have an account? <a href="#" id="go-to-signup">Sign Up</a></p>
+                <div class="demo-credentials">
+                    <p><strong>Demo Login:</strong> admin@aethertask.com / admin123</p>
+                </div>
+            </div>
+
+            <!-- Signup Form -->
+            <div id="signup-box" class="auth-box hidden">
+                <h2>Create Account</h2>
+                <p class="auth-subtitle">Get started with professional project management today.</p>
+                <form id="signup-form">
+                    <div class="form-group">
+                        <label for="signup-name">Full Name</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="user"></i>
+                            <input type="text" id="signup-name" required placeholder="John Doe">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-email">Email Address</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="mail"></i>
+                            <input type="email" id="signup-email" required placeholder="name@company.com">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-password">Password</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="lock"></i>
+                            <input type="password" id="signup-password" required placeholder="••••••••">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <span>Create Account</span>
+                        <i data-lucide="user-plus"></i>
+                    </button>
+                </form>
+                <p class="auth-footer">Already have an account? <a href="#" id="go-to-login">Log In</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Workspace Layout (Hidden initially, shown after auth) -->
+    <div id="app-layout" class="app-layout hidden">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon-wrapper">
+                        <i data-lucide="layers"></i>
+                    </div>
+                    <span>AetherTask</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="nav-item active" data-view="dashboard">
+                        <a href="#dashboard">
+                            <i data-lucide="layout-dashboard"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-view="projects">
+                        <a href="#projects">
+                            <i data-lucide="folder-kanban"></i>
+                            <span>Projects</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-view="tasks">
+                        <a href="#tasks">
+                            <i data-lucide="check-square"></i>
+                            <span>Tasks Board</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-view="team">
+                        <a href="#team">
+                            <i data-lucide="users"></i>
+                            <span>Team Members</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="theme-toggle-wrapper">
+                    <span>Theme</span>
+                    <button id="theme-toggle" class="theme-btn">
+                        <i data-lucide="sun" class="sun-icon"></i>
+                        <i data-lucide="moon" class="moon-icon"></i>
+                    </button>
+                </div>
+                <div class="current-user-card">
+                    <div class="user-avatar" id="user-avatar-initials">US</div>
+                    <div class="user-info">
+                        <span class="user-name" id="current-user-name">User Name</span>
+                        <span class="user-role" id="current-user-role">Administrator</span>
+                    </div>
+                    <button id="logout-btn" title="Sign Out" class="logout-btn">
+                        <i data-lucide="log-out"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header bar -->
+            <header class="main-header">
+                <div class="header-left">
+                    <h1 id="view-title">Dashboard</h1>
+                    <p id="view-subtitle" class="text-muted">Real-time workspace statistics and updates.</p>
+                </div>
+                <div class="header-right">
+                    <div class="date-display">
+                        <i data-lucide="calendar"></i>
+                        <span id="current-date">Wednesday, June 17, 2026</span>
+                    </div>
+                    <button id="global-create-btn" class="btn btn-primary">
+                        <i data-lucide="plus"></i>
+                        <span>New Project</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Scrollable Content wrapper -->
+            <div class="content-body">
+                
+                <!-- 1. DASHBOARD VIEW -->
+                <section id="view-dashboard" class="dashboard-view app-view">
+                    <!-- Metric Cards Row -->
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-icon-wrapper bg-primary-light text-primary">
+                                <i data-lucide="folder"></i>
+                            </div>
+                            <div class="metric-data">
+                                <h3 id="stat-total-projects">0</h3>
+                                <p>Total Projects</p>
+                            </div>
+                            <span class="metric-trend positive"><i data-lucide="trending-up"></i> Active</span>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon-wrapper bg-success-light text-success">
+                                <i data-lucide="check-circle-2"></i>
+                            </div>
+                            <div class="metric-data">
+                                <h3 id="stat-completed-tasks">0</h3>
+                                <p>Tasks Completed</p>
+                            </div>
+                            <span class="metric-trend" id="stat-completion-pct">0% Rate</span>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon-wrapper bg-warning-light text-warning">
+                                <i data-lucide="clock"></i>
+                            </div>
+                            <div class="metric-data">
+                                <h3 id="stat-pending-tasks">0</h3>
+                                <p>Pending Tasks</p>
+                            </div>
+                            <span class="metric-trend info">In Progress</span>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon-wrapper bg-danger-light text-danger">
+                                <i data-lucide="alert-triangle"></i>
+                            </div>
+                            <div class="metric-data">
+                                <h3 id="stat-overdue-tasks">0</h3>
+                                <p>Overdue Tasks</p>
+                            </div>
+                            <span class="metric-trend urgent" id="stat-overdue-lbl">Needs Attention</span>
+                        </div>
+                    </div>
+
+                    <!-- Charts & Performance Section -->
+                    <div class="dashboard-grid">
+                        <!-- Chart Card: Project Completion & Distribution -->
+                        <div class="dashboard-card chart-card">
+                            <div class="card-header">
+                                <h3>Task Distribution</h3>
+                                <p class="card-desc">Status breakdown of all tasks in the workspace</p>
+                            </div>
+                            <div class="card-body chart-container-wrapper">
+                                <div class="custom-chart-container">
+                                    <canvas id="taskDistributionChart" width="200" height="200"></canvas>
+                                    <div class="chart-center-label">
+                                        <span id="chart-total-count">0</span>
+                                        <small>Total Tasks</small>
+                                    </div>
+                                </div>
+                                <div class="chart-legend" id="distribution-legend">
+                                    <!-- Dynamic legend goes here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Progress Card: Project Progress Overview -->
+                        <div class="dashboard-card projects-progress-card">
+                            <div class="card-header">
+                                <h3>Project Health</h3>
+                                <p class="card-desc">Completion rates of active projects</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="project-progress-list" id="dashboard-project-progress-list">
+                                    <!-- Dynamic list of projects and progress bars -->
+                                    <div class="empty-state">
+                                        <i data-lucide="folder-open"></i>
+                                        <p>No active projects found. Create one to get started!</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Activity Feed Card -->
+                        <div class="dashboard-card activity-card">
+                            <div class="card-header">
+                                <h3>Recent Activity</h3>
+                                <p class="card-desc">Latest actions across the workspace</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="activity-timeline" id="dashboard-activity-timeline">
+                                    <!-- Timeline items created dynamically -->
+                                    <div class="empty-state small">
+                                        <i data-lucide="activity"></i>
+                                        <p>No recent activity. Try adding a task or updating status!</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Team Workload Status -->
+                        <div class="dashboard-card team-workload-card">
+                            <div class="card-header">
+                                <h3>Team Task Distribution</h3>
+                                <p class="card-desc">Assigned tasks per team member</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="team-workload-list" id="dashboard-team-workload-list">
+                                    <!-- Dynamic team progress indicators -->
+                                    <div class="empty-state small">
+                                        <i data-lucide="users"></i>
+                                        <p>No team members assigned yet.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. PROJECTS VIEW -->
+                <section id="view-projects" class="projects-view app-view hidden">
+                    <div class="view-actions-bar">
+                        <div class="search-filter-wrapper">
+                            <div class="search-box">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="project-search" placeholder="Search projects...">
+                            </div>
+                            <div class="filter-box">
+                                <select id="project-filter-category">
+                                    <option value="all">All Categories</option>
+                                    <option value="development">Development</option>
+                                    <option value="design">Design</option>
+                                    <option value="marketing">Marketing</option>
+                                    <option value="operations">Operations</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button id="add-project-btn" class="btn btn-primary">
+                            <i data-lucide="plus"></i>
+                            <span>Create Project</span>
+                        </button>
+                    </div>
+
+                    <!-- Projects Grid -->
+                    <div class="projects-grid-layout" id="projects-grid">
+                        <!-- Dynamic project cards -->
+                    </div>
+                </section>
+
+                <!-- 3. TASKS VIEW (Kanban Board) -->
+                <section id="view-tasks" class="tasks-view app-view hidden">
+                    <!-- Project Selector Header for Tasks -->
+                    <div class="view-actions-bar task-board-header">
+                        <div class="project-selector-wrapper">
+                            <label for="task-project-selector">Select Project:</label>
+                            <div class="select-dropdown-wrapper">
+                                <select id="task-project-selector">
+                                    <!-- Dynamic project options -->
+                                </select>
+                            </div>
+                        </div>
+                        <div class="task-actions">
+                            <button id="add-task-btn" class="btn btn-primary">
+                                <i data-lucide="plus"></i>
+                                <span>Add Task</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Kanban Board Grid -->
+                    <div class="kanban-board-container">
+                        <!-- Column: To Do -->
+                        <div class="kanban-column" data-status="todo">
+                            <div class="column-header">
+                                <div class="column-title-wrapper">
+                                    <span class="column-indicator bg-todo"></span>
+                                    <h4>To Do</h4>
+                                    <span class="column-count" id="count-todo">0</span>
+                                </div>
+                            </div>
+                            <div class="kanban-cards-wrapper" id="column-todo">
+                                <!-- Dynamic task cards -->
+                            </div>
+                        </div>
+
+                        <!-- Column: In Progress -->
+                        <div class="kanban-column" data-status="inprogress">
+                            <div class="column-header">
+                                <div class="column-title-wrapper">
+                                    <span class="column-indicator bg-inprogress"></span>
+                                    <h4>In Progress</h4>
+                                    <span class="column-count" id="count-inprogress">0</span>
+                                </div>
+                            </div>
+                            <div class="kanban-cards-wrapper" id="column-inprogress">
+                                <!-- Dynamic task cards -->
+                            </div>
+                        </div>
+
+                        <!-- Column: Review -->
+                        <div class="kanban-column" data-status="review">
+                            <div class="column-header">
+                                <div class="column-title-wrapper">
+                                    <span class="column-indicator bg-review"></span>
+                                    <h4>In Review</h4>
+                                    <span class="column-count" id="count-review">0</span>
+                                </div>
+                            </div>
+                            <div class="kanban-cards-wrapper" id="column-review">
+                                <!-- Dynamic task cards -->
+                            </div>
+                        </div>
+
+                        <!-- Column: Done -->
+                        <div class="kanban-column" data-status="done">
+                            <div class="column-header">
+                                <div class="column-title-wrapper">
+                                    <span class="column-indicator bg-done"></span>
+                                    <h4>Done</h4>
+                                    <span class="column-count" id="count-done">0</span>
+                                </div>
+                            </div>
+                            <div class="kanban-cards-wrapper" id="column-done">
+                                <!-- Dynamic task cards -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. TEAM VIEW -->
+                <section id="view-team" class="team-view app-view hidden">
+                    <div class="view-actions-bar">
+                        <div class="search-filter-wrapper">
+                            <div class="search-box">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="member-search" placeholder="Search members...">
+                            </div>
+                        </div>
+                        <button id="add-member-btn" class="btn btn-primary">
+                            <i data-lucide="user-plus"></i>
+                            <span>Add Team Member</span>
+                        </button>
+                    </div>
+
+                    <!-- Team Members Roster -->
+                    <div class="team-grid-layout" id="team-grid">
+                        <!-- Dynamic team cards -->
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MODALS SECTION -->
+    <div class="modal-overlay" id="modal-overlay">
+        
+        <!-- Modal: Create Project -->
+        <div class="modal-box" id="modal-create-project">
+            <div class="modal-header">
+                <h2>Create New Project</h2>
+                <button class="modal-close" id="close-project-modal"><i data-lucide="x"></i></button>
+            </div>
+            <form id="project-form">
+                <div class="form-group">
+                    <label for="project-name">Project Title</label>
+                    <input type="text" id="project-name" required placeholder="e.g., Redesign Website Landing Page">
+                </div>
+                <div class="form-group">
+                    <label for="project-description">Description</label>
+                    <textarea id="project-description" rows="3" required placeholder="Describe the project goals, deliverables, and scope..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="project-category">Category</label>
+                        <select id="project-category" required>
+                            <option value="development">Development</option>
+                            <option value="design">Design</option>
+                            <option value="marketing">Marketing</option>
+                            <option value="operations">Operations</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="project-priority">Priority</label>
+                        <select id="project-priority" required>
+                            <option value="low">Low Priority</option>
+                            <option value="medium" selected>Medium Priority</option>
+                            <option value="high">High Priority</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="project-deadline">Target Deadline</label>
+                    <input type="date" id="project-deadline" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancel-project-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Project</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Modal: Create/Edit Task -->
+        <div class="modal-box" id="modal-create-task">
+            <div class="modal-header">
+                <h2 id="task-modal-title">Add New Task</h2>
+                <button class="modal-close" id="close-task-modal"><i data-lucide="x"></i></button>
+            </div>
+            <form id="task-form">
+                <input type="hidden" id="task-id">
+                <div class="form-group">
+                    <label for="task-title">Task Title</label>
+                    <input type="text" id="task-title" required placeholder="e.g., Create high-fidelity wireframes">
+                </div>
+                <div class="form-group">
+                    <label for="task-description">Description</label>
+                    <textarea id="task-description" rows="2" placeholder="Detail the specific tasks or acceptance criteria..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-project">Project</label>
+                        <select id="task-project" required>
+                            <!-- List of projects -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-assignee">Assignee</label>
+                        <select id="task-assignee" required>
+                            <!-- List of team members -->
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-priority">Priority</label>
+                        <select id="task-priority" required>
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-status">Status</label>
+                        <select id="task-status" required>
+                            <option value="todo">To Do</option>
+                            <option value="inprogress">In Progress</option>
+                            <option value="review">In Review</option>
+                            <option value="done">Completed</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="task-deadline">Deadline</label>
+                    <input type="date" id="task-deadline" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancel-task-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="task-submit-btn">Create Task</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Modal: Add Team Member -->
+        <div class="modal-box" id="modal-create-member">
+            <div class="modal-header">
+                <h2>Add Team Member</h2>
+                <button class="modal-close" id="close-member-modal"><i data-lucide="x"></i></button>
+            </div>
+            <form id="member-form">
+                <div class="form-group">
+                    <label for="member-name">Full Name</label>
+                    <input type="text" id="member-name" required placeholder="e.g., Alex Carter">
+                </div>
+                <div class="form-group">
+                    <label for="member-email">Email Address</label>
+                    <input type="email" id="member-email" required placeholder="alex@company.com">
+                </div>
+                <div class="form-group">
+                    <label for="member-role">Role</label>
+                    <select id="member-role" required>
+                        <option value="Product Designer">Product Designer</option>
+                        <option value="Frontend Engineer">Frontend Engineer</option>
+                        <option value="Backend Engineer">Backend Engineer</option>
+                        <option value="Fullstack Engineer">Fullstack Engineer</option>
+                        <option value="Product Manager">Product Manager</option>
+                        <option value="QA Engineer">QA Engineer</option>
+                        <option value="Marketing Manager">Marketing Manager</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancel-member-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Member</button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+    <!-- Script File -->
+    <script src="app.js"></script>
+</body>
+</html>
